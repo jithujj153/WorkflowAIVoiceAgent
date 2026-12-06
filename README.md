@@ -2,11 +2,7 @@
 
 Pakka checks a factory claim against machine time and material before it answers the owner. Every quantity is computed in `backend/core`. The console does not grade or count on its own.
 
-The public console and API are one Cloud Run service:
-
-https://pakka-gateway-758329650012.asia-south1.run.app
-
-Revision `pakka-gateway-00004-z7t` in `asia-south1` is serving that URL. It runs `gemini-3.8-live`. Health reports the Agent Development Kit installed and the live session connected. The factory has 10 open orders. **Cases** lists them. **New voice check** opens the Friday order and starts listening.
+One Cloud Run service in `asia-south1` serves the console and the API. It runs `gemini-3.8-live`. The factory has 10 open orders. **Cases** lists them. **New voice check** opens the Friday order and starts listening.
 
 Click the microphone, speak, then pause. Listening stays open at least 8 seconds. A confirmed supervisor number is spoken into the owner's open session. The typed Send button uses the same driver. A spoken sentence is applied once, so a live tool call does not write a second plan.
 
