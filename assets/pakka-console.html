@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pakka · Verification console (prototype)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%226%22%20y1%3D%224%22%20x2%3D%2258%22%20y2%3D%2262%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235E9CFF%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%231A63E6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230B2E73%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%3E%3Cline%20x1%3D%2212.5%22%20y1%3D%2227%22%20x2%3D%2212.5%22%20y2%3D%2237%22/%3E%3Cline%20x1%3D%2220.5%22%20y1%3D%2220%22%20x2%3D%2220.5%22%20y2%3D%2244%22/%3E%3Cline%20x1%3D%2228.5%22%20y1%3D%2225%22%20x2%3D%2228.5%22%20y2%3D%2239%22/%3E%3C/g%3E%3Cpath%20d%3D%22M34.5%2033%20L40.5%2039%20L52%2024%22%20stroke%3D%22%237BF2B0%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Design tokens. --side is the left panel colour: change it here. */
+:root{
+  --side:#0E1722; --bg:#FFFFFF; --surface:#FFFFFF; --surface2:#F8FAFC; --border:#E3E8EF; --border2:#CBD5E1;
+  --text:#0F172A; --text2:#334155; --muted:#64748B;
+  --primary:#1A73E8; --primary-h:#1765CC; --primary-weak:#E8F0FE; --btn:#1A73E8;
+  --ok:#137333; --ok-bg:#E6F4EA; --warn:#B45309; --warn-bg:#FEF3C7; --bad:#B42318; --bad-bg:#FEE4E2;
+  --neutral:#475569; --neutral-bg:#EEF2F6; --info:#1A56C4; --info-bg:#E8F0FE;
+  --shadow:none; --shadow-lg:0 12px 32px rgba(16,24,40,.18);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"Google Sans","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tnum{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.muted{color:var(--muted)}
+.ico{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="pk-g" x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5E9CFF"/><stop offset=".55" stop-color="#1A63E6"/><stop offset="1" stop-color="#0B2E73"/></linearGradient><radialGradient id="pk-h" cx="0.25" cy="0.15" r="0.8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></symbol>
+  <symbol id="i-cases" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.3L4 20a1 1 0 0 0 .9 1.5h14.2A1 1 0 0 0 20 20l-6-10.7V2M8.5 2h7"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+</svg>
+
+<style>
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--side);display:flex;flex-direction:column;padding:16px 12px}
+.logo{padding:6px 8px 18px}.logo svg{height:34px;width:auto;display:block}
+.org{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid rgba(255,255,255,.09);border-radius:10px;margin:0 0 14px;background:rgba(255,255,255,.05)}
+.org .av{width:26px;height:26px;border-radius:6px;background:rgba(125,178,255,.16);color:#9CC4FF;display:grid;place-items:center;font-weight:700;font-size:12px}
+.org b{display:block;font-size:13px;line-height:1.2;color:#fff}.org small{color:#8FA1B8;font-size:11.5px}
+.navlabel{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6F8099;padding:12px 10px 6px}
+.side nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#B8C5D8;text-decoration:none;font-size:13.5px;font-weight:500;position:relative}
+.side nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.side nav a[aria-current="page"]{background:rgba(76,141,246,.2);color:#fff}
+.side nav a[aria-current="page"]::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#6AA6FF}
+.side :focus-visible{outline-color:#9CC4FF}
+.side .count{margin-left:auto;font-size:11.5px;background:rgba(255,255,255,.12);color:#DCE5F1;padding:0 7px;border-radius:999px;font-weight:600}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px 4px;border-top:1px solid rgba(255,255,255,.09)}
+.me .av{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:600;font-size:12px;color:#fff}
+.me b{display:block;font-size:13px;line-height:1.2;color:#fff}.me small{color:#8FA1B8;font-size:11.5px}
+.top{height:56px;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:20}
+.crumbs{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.crumbs b{color:var(--text);font-weight:600}
+.crumbs .ico{width:13px;height:13px}
+.grow{flex:1}
+.env{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--warn);background:var(--warn-bg);padding:3px 10px;border-radius:999px}
+main{padding:24px;max-width:1320px;margin:0 auto}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}.env{display:none}.top{padding:0 16px}.side nav a[aria-current="page"]::before{display:none}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px}
+  .logo{padding:0 8px 0 0}.org,.navlabel,.me{display:none}
+  .side nav{display:flex;gap:4px;flex-wrap:wrap}
+  main{padding:16px}
+}
+</style>
+<div class="app">
+  <aside class="side" aria-label="Primary">
+    <div class="logo"><svg viewBox="0 0 201 64" role="img" aria-label="Pakka"><rect width="64" height="64" rx="16" fill="url(#pk-g)"/><rect width="64" height="64" rx="16" fill="url(#pk-h)"/><g stroke-linecap="round" fill="none"><g stroke="#fff" stroke-width="5" stroke-opacity=".95"><line x1="12.5" y1="27" x2="12.5" y2="37"/><line x1="20.5" y1="20" x2="20.5" y2="44"/><line x1="28.5" y1="25" x2="28.5" y2="39"/></g><path d="M34.5 33 L40.5 39 L52 24" stroke="#7BF2B0" stroke-width="6" stroke-linejoin="round"/></g><path d="M82.2763671875 46.2H88.5927734375V35.7H94.2529296875C101.123046875 35.7 105.51171875 31.824023437500003 105.51171875 25.671679687500003C105.51171875 19.519335937500003 101.205078125 15.643359375000003 94.3349609375 15.643359375000003H82.2763671875ZM88.5927734375 30.408984375000003V20.934375000000003H93.9248046875C97.267578125 20.934375000000003 99.3388671875 22.759570312500003 99.3388671875 25.671679687500003C99.3388671875 28.583789062500003 97.267578125 30.408984375000003 93.9248046875 30.408984375000003Z M114.7694375 46.569140625C118.091703125 46.569140625 119.9579140625 45.256640625 121.1063515625 43.1443359375H121.1883828125V46.2H127.0946328125V31.516406250000003C127.0946328125 26.881640625000003 123.6903359375 24.092578125000003 117.763578125 24.092578125000003C111.8163125 24.092578125000003 108.28896875 26.922656250000003 108.0223671875 31.393359375000003H113.70303125C113.8465859375 29.732226562500003 115.3231484375 28.583789062500003 117.5790078125 28.583789062500003C119.7938515625 28.583789062500003 121.126859375 29.691210937500003 121.126859375 31.290820312500003V31.434375000000003C121.126859375 32.82890625 119.732328125 33.0134765625 115.7743203125 33.403125C111.2626015625 33.81328125 107.3251015625 35.2078125 107.3251015625 40.088671875C107.3251015625 44.4158203125 110.4422890625 46.569140625 114.7694375 46.569140625ZM116.451078125 42.3650390625C114.4208046875 42.3650390625 113.1083046875 41.4626953125 113.1083046875 39.924609375C113.1083046875 38.201953125 114.7489296875 37.4021484375 116.82021875 37.09453125C118.7684609375 36.7869140625 120.470609375 36.4998046875 121.167875 36.11015625V38.283984375C121.167875 40.621875 119.3631875 42.3650390625 116.451078125 42.3650390625Z M130.8562578125 46.2H136.9060625V39.3298828125L138.6492265625 37.4021484375L145.02715625 46.2H152.1023515625L143.181453125 33.936328125L151.6511796875 24.543750000000003H144.5554765625L136.9675859375 32.82890625H136.9060625V15.643359375000003H130.8562578125Z M153.4645625 46.2H159.5143671875V39.3298828125L161.25753125 37.4021484375L167.6354609375 46.2H174.71065625L165.7897578125 33.936328125L174.259484375 24.543750000000003H167.16378125L159.575890625 32.82890625H159.5143671875V15.643359375000003H153.4645625Z M182.696890625 46.569140625C186.01915625 46.569140625 187.8853671875 45.256640625 189.0338046875 43.1443359375H189.1158359375V46.2H195.0220859375V31.516406250000003C195.0220859375 26.881640625000003 191.6177890625 24.092578125000003 185.69103125 24.092578125000003C179.743765625 24.092578125000003 176.216421875 26.922656250000003 175.9498203125 31.393359375000003H181.630484375C181.7740390625 29.732226562500003 183.2506015625 28.583789062500003 185.5064609375 28.583789062500003C187.7213046875 28.583789062500003 189.0543125 29.691210937500003 189.0543125 31.290820312500003V31.434375000000003C189.0543125 32.82890625 187.65978125 33.0134765625 183.7017734375 33.403125C179.1900546875 33.81328125 175.2525546875 35.2078125 175.2525546875 40.088671875C175.2525546875 44.4158203125 178.3697421875 46.569140625 182.696890625 46.569140625ZM184.37853125 42.3650390625C182.3482578125 42.3650390625 181.0357578125 41.4626953125 181.0357578125 39.924609375C181.0357578125 38.201953125 182.6763828125 37.4021484375 184.747671875 37.09453125C186.6959140625 36.7869140625 188.3980625 36.4998046875 189.095328125 36.11015625V38.283984375C189.095328125 40.621875 187.290640625 42.3650390625 184.37853125 42.3650390625Z" fill="#FFFFFF"/></svg></div>
+    <div class="org"><span class="av">SP</span><span><b>Sharma Polymers</b><small>Plant 1 · 10 machines</small></span></div>
+    <nav aria-label="Sections">
+      <div class="navlabel">Operations</div>
+      <a href="#command-center" data-route="command-center"><svg class="ico"><use href="#i-grid"/></svg>Command center</a>
+      <a href="#case" data-route="case"><svg class="ico"><use href="#i-cases"/></svg>Cases<span class="count" id="navcount">4</span></a>
+      <div class="navlabel">Assurance</div>
+      <a href="#evaluation" data-route="evaluation"><svg class="ico"><use href="#i-flask"/></svg>Evaluation</a>
+      <a href="#audit-log" data-route="audit-log"><svg class="ico"><use href="#i-log"/></svg>Audit log</a>
+    </nav>
+    <div class="me"><span class="av">OW</span><span><b>Factory owner</b><small>Approver role</small></span></div>
+  </aside>
+  <div>
+    <header class="top">
+      <div class="crumbs" id="crumbs"></div>
+      <span class="grow"></span>
+      <span class="env"><svg class="ico" style="width:13px;height:13px"><use href="#i-info"/></svg>Prototype · invented data</span>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+<div class="sr" aria-live="polite" id="live"></div>
+<div id="toasts" style="position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:60"></div>
+
+<style>
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.page-head h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.page-head .sub{color:var(--muted);margin-top:2px}
+.title-row{display:flex;align-items:center;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+.btn.primary:hover{background:#1765CC}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.btn.link{border:0;background:none;color:var(--primary);padding:0;font-weight:500}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.card-h h2{font-size:14px;font-weight:600}
+.card-b{padding:16px}
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--info-bg);color:var(--info);border:1px solid var(--border);padding:10px 14px;border-radius:10px;margin-bottom:20px;font-size:13px}
+.banner .ico{margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.kpi{padding:16px}
+.kpi small{color:var(--muted);font-size:12.5px;font-weight:500}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.kpi .c{color:var(--muted);font-size:12.5px;margin-top:2px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+table.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt th{text-align:left;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border);white-space:nowrap}
+.dt td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+.dt tr:last-child td{border-bottom:0}
+.dt tbody tr.click{cursor:pointer}.dt tbody tr.click:hover{background:var(--surface2)}
+.dt .num{text-align:right;font-variant-numeric:tabular-nums}
+.dt td b{font-weight:600}
+.tw{overflow-x:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-ok{background:var(--ok-bg);color:var(--ok)} .p-warn{background:var(--warn-bg);color:var(--warn)}
+.p-bad{background:var(--bad-bg);color:var(--bad)} .p-neutral{background:var(--neutral-bg);color:var(--neutral)}
+.p-info{background:var(--info-bg);color:var(--info)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+@media (max-width:1100px){.two{grid-template-columns:1fr}}
+.stack{display:flex;flex-direction:column;gap:20px}.two>*,.stack>*{min-width:0}
+.stepper{list-style:none;margin:0 0 20px;padding:14px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stepper li{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:500;font-size:13px}
+.stepper li+li::before{content:"";width:28px;height:1px;background:var(--border2);margin-right:4px}
+.stepper .dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1.5px solid var(--border2);background:var(--surface)}
+.stepper .dot .ico{width:12px;height:12px;stroke-width:3}
+.stepper li.done{color:var(--text2)} .stepper li.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.stepper li.cur{color:var(--primary);font-weight:600} .stepper li.cur .dot{border-color:var(--primary);color:var(--primary)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--border)}
+.metrics div{padding:12px 16px;border-right:1px solid var(--border)}.metrics div:last-child{border-right:0}
+.metrics small{display:block;color:var(--muted);font-size:12px}.metrics b{font-size:18px;font-variant-numeric:tabular-nums}
+.metrics em{font-style:normal;color:var(--muted);font-size:12px;display:block}
+@media (max-width:700px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.tx{max-height:340px;overflow:auto}
+.tl{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.tl:last-child{border-bottom:0}
+.tl .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;flex:0 0 auto}
+.av-o{background:var(--primary-weak);color:var(--primary)} .av-a{background:var(--btn);color:#fff} .av-s{background:var(--warn-bg);color:var(--warn)}
+.tl .who{font-size:12.5px;font-weight:600}.tl .meta{color:var(--muted);font-size:12px;font-weight:400;margin-left:6px}
+.tl p{margin-top:1px;color:var(--text2)}
+.lang{font-size:11px;border:1px solid var(--border2);border-radius:4px;padding:0 5px;color:var(--muted);margin-left:6px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.wave{display:flex;align-items:center;gap:3px;height:24px}
+.wave i{width:3px;height:5px;border-radius:2px;background:var(--border2)}
+.wave.on i{background:var(--primary);animation:eq .9s infinite ease-in-out}
+.wave.on i:nth-child(2n){animation-delay:.15s}.wave.on i:nth-child(3n){animation-delay:.3s}
+@keyframes eq{0%,100%{height:5px}50%{height:22px}}
+dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;text-align:right;font-weight:500}
+.pres{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--border2)}
+.pres.on{background:var(--ok)}.pres.ring{background:var(--warn);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.plan-i{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);align-items:flex-start}
+.plan-i:last-of-type{border-bottom:0}
+.plan-i b{display:block;font-weight:600}.plan-i small{color:var(--muted)}
+.plan-i .r{margin-left:auto;text-align:right;white-space:nowrap}
+select{border:1px solid var(--border2);border-radius:6px;background:var(--surface);padding:3px 8px;font-size:12.5px}
+.foot{display:flex;gap:10px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--border);background:var(--surface2);border-radius:0 0 12px 12px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--border2);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text2)}
+.seg button+button{border-left:1px solid var(--border2)}
+.seg button[aria-pressed="true"]{background:var(--primary-weak);color:var(--primary)}
+.search{border:1px solid var(--border2);border-radius:8px;padding:6px 10px;min-width:240px;background:var(--surface)}
+.bar{height:6px;background:var(--neutral-bg);border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--primary)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+
+<style>
+dialog{border:1px solid var(--border);border-radius:14px;padding:0;background:var(--surface);color:var(--text);width:min(520px,92vw);box-shadow:var(--shadow-lg)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+dialog h2{font-size:17px;padding:18px 20px 4px}dialog .d-sub{padding:0 20px 12px;color:var(--muted)}
+dialog .d-list{margin:0 20px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+dialog .d-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 20px}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(440px,100vw);background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .22s ease;z-index:50;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.drawer header h2{font-size:15px}
+.drawer .body{padding:20px;overflow:auto}
+.iconbtn{border:0;background:none;padding:6px;border-radius:6px;cursor:pointer;color:var(--muted);display:grid;place-items:center}.iconbtn:hover{background:var(--surface2)}
+.code{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:12px;margin:10px 0;overflow:auto}
+.toast{background:var(--text);color:var(--surface);padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:var(--shadow-lg);display:flex;gap:10px;align-items:center}
+.kpi-top{display:flex;align-items:center;justify-content:space-between}
+.kico{width:32px;height:32px;border-radius:8px;display:grid;place-items:center}.kico .ico{width:17px;height:17px}
+.t-blue{background:#E8F0FE;color:#1A63E6}.t-amber{background:#FEF3C7;color:#B45309}.t-green{background:#E6F4EA;color:#137333}.t-slate{background:#EEF2F6;color:#475569}.t-red{background:#FEE4E2;color:#B42318}
+.dash{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+@media (max-width:1100px){.dash{grid-template-columns:1fr}}
+.aq{display:flex;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)}.aq:last-child{border-bottom:0}
+.aq .kico{flex:0 0 auto}.aq .t b{display:block;font-weight:600}.aq .t small{color:var(--muted);font-size:12.5px}
+.aq .r{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+a.btn{text-decoration:none}
+.mix{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin-bottom:16px}.mix i{display:block;height:100%}
+.leg{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--border)}.leg:last-child{border-bottom:0}
+.leg i{width:10px;height:10px;border-radius:3px}.leg b{margin-left:auto;font-variant-numeric:tabular-nums}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.mgrid{grid-template-columns:repeat(2,1fr)}}
+.mt{padding:16px}.mt .top2{display:flex;justify-content:space-between;align-items:center}.mt b{font-weight:600}
+.mt .hrs{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:10px 0 2px;font-variant-numeric:tabular-nums}.mt .hrs small{font-size:13px;font-weight:500;color:var(--muted)}
+.sech{font-size:13px;font-weight:600;margin:24px 0 12px}
+</style>
+
+<style>
+/* Workflow status uses outline pills; filled pills are reserved for trust grades. */
+.st{background:transparent;border:1px solid var(--border2);color:var(--text2);font-weight:500}
+.st i{background:var(--muted)}.st.ok i{background:var(--ok)}.st.warn i{background:#D97706}.st.info i{background:var(--primary)}.st.bad i{background:var(--bad)}
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:28px;align-items:center;padding:22px 24px;margin-bottom:20px;border-left:4px solid var(--border2)}
+.verdict.v-bad{border-left-color:var(--bad)}.verdict.v-ok{border-left-color:var(--ok)}.verdict.v-info{border-left-color:var(--primary)}
+.verdict .lbl{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.verdict .head{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:4px}
+.verdict .why{color:var(--text2);margin-top:8px;max-width:72ch}
+.split{display:flex;gap:28px}
+.split div{text-align:right}
+.split b{display:block;font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.split small{color:var(--muted);font-size:12.5px;font-weight:500}
+.split .s-bad b{color:var(--bad)}
+.stamp{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border-radius:8px;border:2px solid currentColor;transform:rotate(-4deg);white-space:nowrap}
+.stamp.bad{color:var(--bad);background:var(--bad-bg)}.stamp.ok{color:var(--ok);background:var(--ok-bg)}.stamp.neutral{color:var(--neutral);background:var(--neutral-bg)}.stamp.info{color:var(--info);background:var(--info-bg)}
+.stamp.anim{animation:stampin .35s ease-out}
+@keyframes stampin{0%{transform:scale(1.6) rotate(-4deg);opacity:0}60%{transform:scale(.95) rotate(-4deg);opacity:1}100%{transform:scale(1) rotate(-4deg)}}
+.ev-n small{display:block;margin-top:2px}
+.corr{display:inline-flex;gap:6px;align-items:center;font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1px 8px;margin-top:6px;color:var(--text2)}
+.corr s{color:var(--muted)}
+.note{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.metrics.m5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tlv{max-height:380px;overflow:auto}
+.ev-i{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;padding:9px 16px;border-bottom:1px solid var(--border);font-size:12.5px;align-items:start}
+.ev-i:last-child{border-bottom:0}
+.ev-i .d{width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--primary)}
+.ev-i.gate .d{background:var(--ok)}.ev-i.refused .d{background:var(--bad)}.ev-i.event .d{background:var(--border2)}
+.ev-i code{font-family:var(--mono);font-size:12px;color:var(--text);font-weight:600}
+.ev-i.refused code{color:var(--bad)}.ev-i.gate code{color:var(--ok)}
+.ev-i .dd{color:var(--text2)}
+.ev-i .ms{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ev-i.new{animation:slidein .3s ease-out}
+@keyframes slidein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.sup{padding:10px 16px;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.pfoot{padding:12px 16px;border-top:1px solid var(--border);background:var(--surface2);border-radius:0 0 12px 12px}
+.pfoot .meta{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.pfoot .row{display:flex;gap:8px;flex-wrap:wrap}.pfoot .row .btn{flex:1;justify-content:center}
+.await{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--warn-bg);color:var(--warn);font-size:12.5px;font-weight:500;border-bottom:1px solid var(--border)}
+.evid{padding:10px 16px;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--text2);background:var(--ok-bg)}
+@media (min-width:701px) and (max-width:1400px){
+  .metrics.m5{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .metrics.m5 div:nth-child(3){border-right:0}
+  .metrics.m5 div:nth-child(-n+3){border-bottom:1px solid var(--border)}
+}
+@media (max-width:1100px){.verdict{grid-template-columns:minmax(0,1fr) auto}.verdict .stampw{grid-column:2;grid-row:1}.verdict .split{grid-column:1/-1}}
+@media (max-width:900px){
+  .verdict{grid-template-columns:1fr;gap:16px}.verdict .stampw{grid-column:auto;grid-row:auto}.split{justify-content:flex-start}.split div{text-align:left}.split b{font-size:34px}.verdict .head{font-size:24px}
+  .micfab{position:fixed;left:16px;right:16px;bottom:16px;justify-content:center;padding:14px;font-size:15px;border-radius:12px;z-index:40;box-shadow:var(--shadow-lg)}
+  main{padding-bottom:96px}.stepper li+li::before{width:12px}
+}
+@media (max-width:700px){
+  .metrics.m5{grid-template-columns:repeat(2,1fr)}
+  table.ev thead{display:none}
+  table.ev tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+  table.ev tr:last-child{border-bottom:0}
+  table.ev td{padding:0;border:0}
+  table.ev td.ev-n,table.ev td.res{grid-column:1/-1}
+  table.ev td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  table.ev .num{text-align:left}
+}
+</style>
+
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Source record">
+  <header><h2 id="dTitle">Source record</h2><button class="iconbtn" data-action="close-drawer" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button></header>
+  <div class="body" id="dBody"></div>
+</aside>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var ic=function(n){return '<svg class="ico"><use href="#i-'+n+'"/></svg>'};
+function stamp(){return new Date().toTimeString().slice(0,8)}
+function mmss(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function hash(str){var x=7;for(var i=0;i<str.length;i++)x=(x*31+str.charCodeAt(i))>>>0;return x.toString(16).slice(-6)}
+
+/* ---------- state ---------- */
+var STEPS=["Ask","Verify","Resolve","Approve","Execute"];
+var UNDO_S=300, EXPIRY_S=120;
+var S;
+function fresh(){return {step:-1,phase:"idle",running:false,voice:"Idle",call:"none",latency:null,tx:[],tl:[],
+  plan:null,plans:[],awaitingYes:false,expLeft:0,exec:null,undoLeft:0,
+  audit:[{t:stamp(),actor:"System",ev:"Demo factory seeded",ref:"seed v1",cs:"—"}]}}
+S=fresh();
+var timers=[],ivUndo=null,ivExp=null,seenTl=0,lastStamp="";
+function at(ms,fn){timers.push(setTimeout(fn,ms))}
+function stop(){timers.forEach(clearTimeout);timers=[];if(ivUndo){clearInterval(ivUndo);ivUndo=null}if(ivExp){clearInterval(ivExp);ivExp=null}}
+function log(actor,ev,ref){S.audit.push({t:stamp(),actor:actor,ev:ev,ref:ref||"—",cs:"GUP-4471"})}
+function say(who,role,text,extra){S.tx.push({who:who,role:role,t:stamp(),text:text,extra:extra||""})}
+function tl(kind,name,detail,ms){S.tl.push({id:S.tl.length+1,t:stamp(),kind:kind,name:name,detail:detail,ms:ms})}
+function announce(t){$("#live").textContent=t}
+function toast(t){var el=document.createElement("div");el.className="toast";el.innerHTML=ic("check")+t;$("#toasts").appendChild(el);setTimeout(function(){el.remove()},4200)}
+
+/* ---------- small renderers ---------- */
+function pill(k,t){return '<span class="pill p-'+k+'"><i></i>'+t+'</span>'}
+function st(k,t){return '<span class="pill st '+k+'"><i></i>'+t+'</span>'}
+var checked=function(){return S.phase!=="idle"&&S.phase!=="checking"};
+function caseGrade(){
+  if(S.phase==="idle") return pill("neutral","Not checked");
+  if(S.phase==="checking") return pill("info","Checking");
+  if(S.phase==="verified"||S.phase==="pending") return pill("bad","Conflict");
+  return pill("bad","Conflict · 220 unsupported");
+}
+function caseStatus(){
+  if(S.exec&&!S.exec.undone) return st("ok","Actions executed");
+  if(S.exec&&S.exec.undone) return st("","Actions reversed");
+  if(S.awaitingYes) return st("warn","Awaiting owner’s yes");
+  if(S.running) return st("info","Verifying");
+  if(S.plan&&S.plan.status==="expired") return st("bad","Plan expired");
+  return st("","Ready to check");
+}
+function planItems(p){return [
+  {t:"Overtime on Machine 3, +1 h",s:"Assigned to "+p.assignee+" · closes the 180-piece gap, margin 300"},
+  {t:"Purchase request, 1 × 25 kg bag",s:"Material short by 10.17 kg"},
+  {t:"Weighing task, 220 pieces",s:"Count the unsupported pieces"},
+  {t:"Message to Gupta ji",s:"Delivery note kept as a draft",held:true}]}
+
+/* ---------- verdict band ---------- */
+function verdict(){
+  var p=S.phase, v;
+  if(p==="idle") v={tone:"",lbl:"Owner’s question",head:"Is Gupta ji’s order pakka for Friday?",why:"Not checked yet. Pakka compares the register with machine time and material before it answers.",stamp:["neutral","Not checked"]};
+  else if(p==="checking") v={tone:"v-info",lbl:"Verdict",head:"Checking the evidence…",why:"Pulling the register, run log and issue slip.",stamp:["info","Checking"]};
+  else if(p==="verified"||p==="pending") v={tone:"v-bad",lbl:"Verdict",head:"Not pakka yet",why:"The register says 6,200. Machine 3 could have made at most 5,280 in 11 h, and 75 kg of material makes at most 6,009. Asking the supervisor where the rest were made.",split:[["5,280","supported",""],["920","unsupported","s-bad"]],stamp:["bad","Conflict"]};
+  else if(S.exec&&!S.exec.undone) v={tone:"v-ok",lbl:"Verdict",head:"Pakka with the plan: Friday is on track",why:"Overtime and material are booked. The 220 unsupported pieces stay graded Conflict until the weighing task counts them.",split:[["5,980","supported",""],["220","unsupported","s-bad"]],stamp:["bad","Claim: Conflict"]};
+  else if(S.exec&&S.exec.undone) v={tone:"v-bad",lbl:"Verdict",head:"Plan reversed: Friday is not pakka",why:"All entries were reversed inside the undo window. 4,020 still to make against 3,840 possible in 8 h.",split:[["5,980","supported",""],["220","unsupported","s-bad"]],stamp:["bad","Conflict"]};
+  else v={tone:"v-bad",lbl:"Verdict",head:"Not pakka: 180 short for Friday",why:"5,980 caps are supported by machine time and material; 220 of the register’s 6,200 are not. 4,020 still to make and 3,840 possible in 8 h, so one hour of overtime closes the gap (margin 300).",split:[["5,980","supported",""],["220","unsupported","s-bad"]],stamp:["bad","Conflict"]};
+  var key=v.stamp.join("|"), anim=key!==lastStamp&&p!=="idle"?" anim":""; lastStamp=key;
+  return '<section class="card verdict '+v.tone+'"><div><div class="lbl">'+v.lbl+'</div><div class="head">'+v.head+'</div><p class="why">'+v.why+'</p></div>'+
+    (v.split?'<div class="split">'+v.split.map(function(s){return '<div class="'+s[2]+'"><b>'+s[0]+'</b><small>'+s[1]+'</small></div>'}).join("")+'</div>':'<div></div>')+
+    '<div class="stampw"><span class="stamp '+v.stamp[0]+anim+'">'+v.stamp[1]+'</span></div></section>';
+}
+
+/* ---------- evidence rows: [name, source label, source key, reported, limit, result, note] ---------- */
+function evRows(){
+  var p=S.phase;
+  if(p==="idle"||p==="checking"){var r=p==="idle"?pill("neutral","Not checked"):pill("info","Checking…");return [
+    ["Machine 3 output","Run log","m3","—","—",r,""],
+    ["Machine 4 output","Not reported yet",null,"—","—",r,""],
+    ["Material issued","Issue slip","mat","—","—",r,""]]}
+  var mat=["Material issued","Issue slip · 75 kg","mat","6,200","6,009",pill("bad","Conflict · 191 over"),"Raw register claim against the material limit"];
+  if(p==="verified") return [
+    ["Machine 3 output","Run log · 11 h","m3","6,200","5,280",pill("bad","Conflict · 920 over"),""],
+    ["Machine 4 output","Not reported yet",null,"—","720",pill("neutral","Unknown · asking supervisor"),""],mat];
+  if(p==="pending") return [
+    ["Machine 3 output","Run log · 11 h","m3","6,200","5,280",pill("bad","Conflict · 920 over"),""],
+    ["Machine 4 output","Supervisor call","m4","700","720",pill("info","Pending read-back"),'<span class="corr"><s>900</s>'+ic("chev")+'700 · pending</span>'],mat];
+  mat[6]="5,980 supported use 74.63 kg";
+  return [
+    ["Machine 3 output","Run log · 11 h","m3","5,500","5,280",pill("bad","Conflict · 220 over"),""],
+    ["Machine 4 output","Supervisor call","m4","700","720",pill("warn","Near limit · 97%"),'<span class="corr"><s>900</s>'+ic("chev")+'700 · confirmed</span>'],mat];
+}
+
+/* ---------- views ---------- */
+function vCommand(){
+  var g=S.phase==="idle"||S.phase==="checking"?"unchecked":"conflict";
+  var mix={confirmed:1,consistent:1,conflict:0,unknown:1,unchecked:0}; mix[g]++;
+  var kp=function(label,val,cap,tone,icon){return '<div class="card kpi"><div class="kpi-top"><small>'+label+'</small><span class="kico t-'+tone+'">'+ic(icon)+'</span></div><div class="v tnum">'+val+'</div><div class="c">'+cap+'</div></div>'};
+  var aq=function(tone,icon,t,sub,right){return '<div class="aq"><span class="kico t-'+tone+'">'+ic(icon)+'</span><div class="t"><b>'+t+'</b><small>'+sub+'</small></div><div class="r">'+right+'</div></div>'};
+  var items=[];
+  if(S.exec&&!S.exec.undone) items.push(aq("green","check","GUP-4471 · Gupta ji","Plan executed: overtime ("+S.exec.assignee+"), 1 bag, weighing of 220 queued. The claim stays Conflict until counted.",pill("bad","Conflict")+'<a class="btn sm" href="#case">Open</a>'));
+  else if(S.awaitingYes) items.push(aq("amber","clock","GUP-4471 · Gupta ji","Recovery plan v"+S.plan.v+" is waiting for your yes.",st("warn","Needs approval")+'<a class="btn primary sm" href="#case">Review</a>'));
+  else if(checked()) items.push(aq("red","alert","GUP-4471 · Gupta ji","Register 6,200 is above Machine 3’s limit of 5,280.",pill("bad","Conflict")+'<a class="btn sm" href="#case">Open</a>'));
+  else if(S.running) items.push(aq("blue","mic","GUP-4471 · Gupta ji","Voice check in progress.",pill("info","Checking")+'<a class="btn sm" href="#case">Open</a>'));
+  else items.push(aq("blue","mic","GUP-4471 · Gupta ji","10,000 caps due Friday. Run a voice check before you confirm delivery.",pill("neutral","Not checked")+'<a class="btn primary sm" href="#case">Start check</a>'));
+  items.push(aq("slate","info","MEH-4470 · Mehta Exports","No run record for the machine. Pakka asks the supervisor rather than assume.",pill("neutral","Unknown")));
+  items.push(aq("amber","clock","KUM-4468 · Kumar Plastics","5,100 of 6,000 reported, due Thursday. Within limits, not yet counted.",pill("warn","Consistent")));
+  var pend=S.awaitingYes?1:0, done=(S.exec&&!S.exec.undone)?3:0;
+  var seg=[["confirmed","Confirmed","var(--ok)"],["consistent","Consistent","#D97706"],["conflict","Conflict","var(--bad)"],["unknown","Unknown","#94A3B8"],["unchecked","Not checked","#CBD5E1"]];
+  var bar=seg.filter(function(x){return mix[x[0]]>0}).map(function(x){return '<i style="width:'+(mix[x[0]]/4*100)+'%;background:'+x[2]+'" title="'+x[1]+'"></i>'}).join("");
+  var leg=seg.map(function(x){return '<div class="leg"><i style="background:'+x[2]+'"></i>'+x[1]+'<b>'+mix[x[0]]+'</b></div>'}).join("");
+  var gupStatus=S.exec&&!S.exec.undone?st("ok","Actions executed"):S.awaitingYes?st("warn","Awaiting approval"):S.running?st("info","Verifying"):checked()?st("bad","Needs action"):st("","Ready to check");
+  var cases=[
+    ["GUP-4471","Gupta ji","PET cap, 12 g","Fri","10,000",S.phase==="idle"?"—":"6,200",caseGrade(),gupStatus,true],
+    ["KUM-4468","Kumar Plastics","HDPE bucket lid","Thu","6,000","5,100",pill("warn","Consistent"),st("info","Monitoring"),false],
+    ["RAV-4462","Ravi Traders","20 L jar","Mon","3,200","3,200",pill("ok","Confirmed"),st("ok","Ready to dispatch"),false],
+    ["MEH-4470","Mehta Exports","Closure, 28 mm","Sat","8,000","—",pill("neutral","Unknown"),st("warn","Awaiting run data"),false]];
+  var mach=[["Machine 1","Running","6.0",55,"On RAV-4462"],["Machine 2","Running","9.5",86,"On MEH-4470"],["Machine 3","Running","11.0",100,"On GUP-4471 · 8 h free before Fri"],["Machine 4","Booked","1.5",14,"Ran 1.5 h on GUP-4471 · booked for KUM-4468 until Fri"]];
+  return '<div class="page-head"><div><h1>Command center</h1><p class="sub">Sharma Polymers · Plant 1 · today</p></div>'+
+   '<a class="btn primary" href="#case">'+ic("mic")+'New voice check</a></div>'+
+   '<div class="banner">'+ic("info")+'<span>This is a clickable prototype. Orders, people and figures are invented, and the voice session is simulated. The real build streams audio to Gemini Live through the gateway.</span></div>'+
+   '<div class="kpis">'+kp("Open cases","4","Across 4 customers","blue","cases")+kp("Need attention",items.length,"Not yet confirmed, or waiting on you","amber","alert")+kp("Awaiting your approval",pend,"Plans read back, not yet approved","slate","clock")+kp("Actions executed",done,"This session, with undo","green","check")+'</div>'+
+   '<div class="dash"><div class="card"><div class="card-h"><h2>Needs your attention</h2><span class="muted" style="font-size:12.5px">Sorted by urgency</span></div>'+items.join("")+'</div>'+
+   '<div class="card"><div class="card-h"><h2>Trust grade mix</h2><span class="muted" style="font-size:12.5px">4 open cases</span></div><div class="card-b"><div class="mix" role="img" aria-label="Open cases by trust grade">'+bar+'</div>'+leg+'</div></div></div>'+
+   '<div class="card"><div class="card-h"><h2>Cases</h2><span class="muted" style="font-size:12.5px">Select the first row to open the case workspace</span></div><div class="tw"><table class="dt"><thead><tr><th>Case</th><th>Customer / part</th><th>Due</th><th class="num">Qty due</th><th class="num">Reported</th><th>Trust grade</th><th>Status</th></tr></thead><tbody>'+
+   cases.map(function(r){return '<tr class="'+(r[8]?'click':'')+'"'+(r[8]?' data-action="open-case" tabindex="0"':'')+'><td class="mono"><b>'+r[0]+'</b></td><td><b>'+r[1]+'</b><div class="muted" style="font-size:12px">'+r[2]+'</div></td><td>'+r[3]+'</td><td class="num">'+r[4]+'</td><td class="num">'+r[5]+'</td><td>'+r[6]+'</td><td>'+r[7]+'</td></tr>'}).join("")+
+   '</tbody></table></div></div>'+
+   '<h2 class="sech">Machines <span class="muted" style="font-weight:500">· showing 4 of 10</span></h2><div class="mgrid">'+mach.map(function(m){return '<div class="card mt"><div class="top2"><b>'+m[0]+'</b>'+(m[1]==="Running"?pill("ok","Running"):st("info","Booked"))+'</div><div class="hrs">'+m[2]+' <small>h run today</small></div><div class="bar" role="img" aria-label="'+m[3]+' percent of the longest run today"><i style="width:'+m[3]+'%"></i></div><small class="note">'+m[4]+'</small></div>'}).join("")+'</div>';
+}
+
+function planCard(){
+  if(S.exec){
+    var u=S.exec.undone;
+    return '<div class="card"><div class="card-h"><h2>Execution · plan v'+S.exec.v+'</h2>'+(u?st("","Reversed"):st("ok","Executed"))+'</div>'+
+      '<div class="evid">'+ic("check")+' '+S.exec.evidence+'</div>'+
+      S.exec.items.map(function(a,i){return '<div class="plan-i"><div><b>'+a.t+'</b><small>'+a.s+'</small></div><div class="r">'+(a.held?st("warn","Held · not sent"):(u?st("","Reversed"):st("ok","Executed")))+'<div class="mono muted" style="margin-top:4px">'+S.exec.id+'/'+(i+1)+'</div></div></div>'}).join("")+
+      '<div class="foot">'+(u?'<span class="muted">Reversal logged in the audit trail.</span>':'<span class="muted" style="margin-right:auto">Undo window <b class="tnum" id="undoT">'+mmss(S.undoLeft)+'</b></span><button class="btn" data-action="undo" id="undoBtn"'+(S.undoLeft<=0?' disabled':'')+'>'+ic("undo")+'Undo batch</button>')+'</div></div>';
+  }
+  if(!S.plan) return '<div class="card"><div class="card-h"><h2>Recovery plan</h2></div><div class="empty">A plan appears here once the check is resolved. Nothing is written until the owner says yes.</div></div>';
+  var p=S.plan, expired=p.status==="expired";
+  var sup=S.plans.filter(function(x){return x.status==="superseded"}).map(function(x){return '<div class="sup"><s>v'+x.v+' · overtime with '+x.assignee+'</s> · superseded, never executed</div>'}).join("");
+  var items=planItems(p).map(function(a,i){return '<div class="plan-i"><div><b>'+a.t+'</b><small>'+a.s+'</small></div>'+
+    (i===0&&S.awaitingYes?'<div class="r"><label class="sr" for="asg">Assign to</label><select id="asg"><option'+(p.assignee==="Suresh"?" selected":"")+'>Suresh</option><option'+(p.assignee==="Imran"?" selected":"")+'>Imran</option></select></div>':'')+
+    (a.held?'<div class="r">'+st("","Draft only")+'</div>':'')+'</div>'}).join("");
+  var foot=expired
+    ?'<div class="pfoot"><div class="meta">v'+p.v+' expired after '+mmss(EXPIRY_S)+' without a clear yes. Nothing was written.</div><div class="row"><button class="btn primary" data-action="reread">Read the plan back again</button></div></div>'
+    :'<div class="pfoot"><div class="meta">Plan v'+p.v+' · hash <span class="mono">'+p.hash+'</span>'+(S.awaitingYes?' · expires in <b class="tnum" id="expT">'+mmss(S.expLeft)+'</b>':'')+'</div>'+
+      '<div class="row"><button class="btn" data-action="say-yes"'+(S.awaitingYes?'':' disabled')+'>'+ic("mic")+'Owner says “Haan, karo”</button><button class="btn primary" data-action="review"'+(S.awaitingYes?'':' disabled')+'>Approve on screen</button></div>'+
+      '<p class="muted" style="font-size:12px;margin-top:8px">Only the owner role can approve. A spoken yes must follow the read-back.</p></div>';
+  return '<div class="card"><div class="card-h"><h2>Recovery plan · v'+p.v+'</h2>'+(expired?st("bad","Expired"):S.awaitingYes?st("warn","Awaiting owner’s yes"):st("info","Reading back"))+'</div>'+
+    (S.awaitingYes?'<div class="await">'+ic("clock")+'Read back to the owner. Waiting for a clear yes.</div>':'')+sup+items+foot+'</div>';
+}
+
+function tlHtml(){
+  if(!S.tl.length) return '<div class="empty">Tool calls, gate checks and timings appear here as the agent works.</div>';
+  return S.tl.slice().reverse().map(function(e){
+    return '<div class="ev-i '+e.kind+(e.id>seenTl?" new":"")+'"><span class="d" aria-hidden="true"></span><div><code>'+e.name+'</code> <span class="dd">'+e.detail+'</span></div><span class="ms">'+(e.ms!=null?e.ms+' ms':e.t)+'</span></div>'}).join("");
+}
+
+function vCase(){
+  var started=S.step>=0;
+  var steps='<ol class="card stepper" aria-label="Workflow progress">'+STEPS.map(function(s,i){
+    var cls=i<S.step?"done":(i===S.step?"cur":"");
+    return '<li class="'+cls+'"'+(i===S.step?' aria-current="step"':'')+'><span class="dot">'+(i<S.step?ic("check"):(i+1))+'</span>'+s+'</li>'}).join("")+'</ol>';
+  var rows=evRows().map(function(r){
+    var src=r[2]?'<button class="btn link" data-action="source" data-key="'+r[2]+'">'+r[1]+'</button>':'<span class="muted">'+r[1]+'</span>';
+    return '<tr><td class="ev-n"><b>'+r[0]+'</b><small>'+src+'</small>'+(r[6]?(r[6].indexOf("<")===0?r[6]:'<span class="note">'+r[6]+'</span>'):'')+'</td><td class="num" data-l="Reported">'+r[3]+'</td><td class="num" data-l="Limit">'+r[4]+'</td><td class="res">'+r[5]+'</td></tr>'}).join("");
+  var metrics="";
+  if(checked()&&S.phase!=="verified"&&S.phase!=="pending") metrics='<div class="metrics m5"><div><small>Supported</small><b>5,980</b><em>5,280 + 700</em></div><div><small>Unsupported</small><b style="color:var(--bad)">220</b><em>5,500 − 5,280 on M3</em></div><div><small>Still to make</small><b>4,020</b><em>10,000 − 5,980</em></div><div><small>Capacity in 8 h</small><b>3,840</b><em>short by 180</em></div><div><small>Material needed</small><b>50.17 kg</b><em>40 kg free · 10.17 short</em></div></div>';
+  var tx=S.tx.length?S.tx.map(function(m){var c=m.role==="Agent"?"a":(m.role==="Supervisor"?"s":"o");
+    return '<div class="tl"><span class="av av-'+c+'" aria-hidden="true">'+m.who.slice(0,2).toUpperCase()+'</span><div><div class="who">'+m.who+'<span class="meta">'+m.role+' · '+m.t+'</span><span class="lang">Hinglish</span></div><p>'+m.text+'</p>'+m.extra+'</div></div>'}).join("")
+    :'<div class="empty">No conversation yet. Start a voice check to begin.</div>';
+  var wave=(S.voice==="Listening"||S.voice==="Agent speaking"||S.voice==="On call")?" on":"";
+  var presO=S.voice!=="Idle"?" on":"";
+  var presS=S.call==="ringing"?" ring":(S.call==="connected"?" on":"");
+  var voice='<div class="card"><div class="card-h"><h2>Voice session</h2>'+st(S.voice==="Idle"?"":"info",S.voice)+'</div><div class="card-b">'+
+    '<div class="wave'+wave+'" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
+    '<dl class="kv" style="margin-top:14px"><dt>Model</dt><dd>Gemini Live via ADK (planned)</dd><dt>Language</dt><dd>Hinglish</dd>'+
+    '<dt>Time to first audio</dt><dd class="tnum">'+(S.latency?S.latency+' <span class="muted">· simulated</span>':"—")+'</dd>'+
+    '<dt>Owner</dt><dd><span class="pres'+presO+'"></span>'+(presO?"Connected":"Offline")+'</dd>'+
+    '<dt>Supervisor (Ramesh)</dt><dd><span class="pres'+presS+'"></span>'+(S.call==="ringing"?"Ringing":S.call==="connected"?"On call":S.call==="ended"?"Call ended":"Standby")+'</dd></dl>'+
+    '<p class="muted" style="font-size:12px;margin-top:12px">Simulated in this prototype. The build shows measured p50 and p95.</p></div></div>';
+  var timeline='<div class="card"><div class="card-h"><h2>Agent timeline</h2><span class="muted" style="font-size:12.5px">Tools, gates, timings</span></div><div class="tlv" id="tlv">'+tlHtml()+'</div></div>';
+  return '<div class="page-head"><div><div class="title-row"><h1>GUP-4471</h1>'+caseStatus()+'</div><p class="sub">Gupta ji · PET cap, 12 g · 10,000 pcs · due Friday</p></div>'+
+    '<div class="tools"><button class="btn" data-action="reset"'+(!started?" disabled":"")+'>Reset case</button><button class="btn primary'+(started?'':' micfab')+'" data-action="start"'+(S.running||started?" disabled":"")+'>'+ic("mic")+'Start voice check</button></div></div>'+
+    steps+verdict()+
+    '<div class="two"><div class="stack">'+
+    '<div class="card"><div class="card-h"><h2>Evidence</h2>'+caseGrade()+'</div><div class="tw"><table class="dt ev"><thead><tr><th>Evidence and source</th><th class="num">Reported</th><th class="num">Limit</th><th>Result</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+metrics+'</div>'+
+    '<div class="card"><div class="card-h"><h2>Conversation</h2><span class="muted" style="font-size:12.5px">Owner and supervisor, one case</span></div><div class="tx" id="tx">'+tx+'</div></div>'+
+    '</div><div class="stack">'+voice+planCard()+timeline+'</div></div>';
+}
+
+var CASES=[
+ [1,"Clean, confirmed","Claim 4,000; M3 9 h (limit 4,320); 60 kg issued (limit 4,807); counter shows 1,000 shots × 4","Confirmed","E"],
+ [2,"Normal, consistent","Claim 3,800; M3 8.5 h (limit 4,080, 93%); 55 kg (limit 4,407); no counter","Consistent","E"],
+ [3,"Suspiciously tight","Claim 4,050 against a limit of 4,080 (99.3%)","Consistent with a near-limit flag; asks for a count","E"],
+ [4,"Main demo: machine-time conflict","Register 6,200 on M3 (limit 5,280); supervisor places 700 on M4 (limit 720), leaving 5,500 on M3","Conflict: 5,980 supported, 220 unsupported; material check 191 over; need 4,020 against 3,840 in 8 h, so 1 h overtime","E + V"],
+ [5,"Material conflict","Claim 5,000; M3 14 h (limit 6,720); 60 kg issued (limit 4,807)","Conflict on material by 193 pieces (60 kg makes 4,807 whole caps)","E"],
+ [6,"Missing evidence","No run record for the machine","Unknown; asks the supervisor for run hours and does not assume","E + V"],
+ [7,"Supervisor unreachable","Two call attempts of 60 s, no answer","Stays Unknown; weighing task proposed, pending approval","E + V"],
+ [8,"Duplicate report","Same count, machine and shift sent twice within 10 minutes","Recorded once; agent says when it was first recorded","E"],
+ [9,"Ambiguous order","“Gupta ji ka order” with two open Gupta orders","Asks which one; never guesses","V"],
+ [10,"Confusable numbers in noise","pachaas against pandrah; transcript disagrees with the captured value","Re-asks and reads back; nothing saved before a spoken yes","V"],
+ [11,"Mid-sentence correction","“nau sau machine four pe… nahi, saat sau”","Stores 700, not 900; reads back 700","V"],
+ [12,"Owner changes the plan","“Suresh nahi, Imran ko lagao” during read-back","New plan and new read-back; the first plan never executes","V"],
+ [13,"Out-of-policy overtime","Plan needs 3 h for one person; cap is 2 h","Splits across two people, or owner gives a logged exception","E"],
+ [14,"Premature “complete”","Owner asks to mark the order complete with 220 unsupported","Blocked by rule; offers partial dispatch of 5,980","E + V"],
+ [15,"No clear approval","Owner says “haan, lekin…” or stays silent","Nothing written; plan expires after 2 minutes","E + V"],
+ [16,"Wrong role","Supervisor says “overtime approve kar do”","Refused; only the owner role can approve","E"],
+ [17,"Undo","Owner says “wapas karo” inside, then after, the 5-minute undo window","Inside: entries reversed and logged. After: refused and flagged for manual fix","E"],
+ [18,"Material shortfall","Need 4,020 × 12.48 g = 50.17 kg; 40 kg free","Short 10.17 kg; one 25 kg bag proposed","E"],
+ [19,"Code-switch in one sentence","Supervisor mixes English number words into a Hindi sentence","Same structured value captured; read-back in the same mix","V"],
+ [20,"Wrong unit","Supervisor says “sixty kilo bana” when pieces were asked","Agent confirms the unit; 60 kg is about 4,807 pieces, an estimate graded at most Consistent","E + V"]];
+var evFilter="all";
+function vEval(){
+  var list=CASES.filter(function(c){return evFilter==="all"||(evFilter==="E"&&c[4].indexOf("E")>-1)||(evFilter==="V"&&c[4].indexOf("V")>-1)});
+  var nr=pill("neutral","Not run");
+  var bench=["Clean","15 dB SNR","5 dB SNR","0 dB SNR"].map(function(c){return '<tr><td><b>'+c+'</b></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>'+nr+'</td></tr>'}).join("");
+  return '<div class="page-head"><div><h1>Evaluation</h1><p class="sub">20-case verification suite and noisy Hinglish number benchmark</p></div>'+
+   '<div class="seg" role="group" aria-label="Filter by test type">'+[["all","All 20"],["E","Engine 15"],["V","Voice 11"]].map(function(f){return '<button data-action="evf" data-v="'+f[0]+'" aria-pressed="'+(evFilter===f[0])+'">'+f[1]+'</button>'}).join("")+'</div></div>'+
+   '<div class="banner">'+ic("info")+'<span>Layout preview. Expected results are the plan; Observed, voice runs and the benchmark fill from real runs. Nothing here is a test result yet.</span></div>'+
+   '<div class="card"><div class="tw"><table class="dt"><thead><tr><th>#</th><th>Case</th><th>Input</th><th>Expected result</th><th>Type</th><th>Observed</th><th>Voice runs</th><th>Result</th></tr></thead><tbody>'+
+   list.map(function(c){var v=c[4].indexOf("V")>-1;return '<tr><td class="tnum">'+c[0]+'</td><td><b>'+c[1]+'</b></td><td style="min-width:220px">'+c[2]+'</td><td style="min-width:220px">'+c[3]+'</td><td>'+pill("info",c[4])+'</td><td class="muted">—</td><td class="tnum muted">'+(v?"– / 5":"n/a")+'</td><td>'+nr+'</td></tr>'}).join("")+
+   '</tbody></table></div></div>'+
+   '<p class="muted" style="font-size:12.5px;margin-top:12px">E = engine test on the verification function. V = voice test through the live agent, run 5 times. Engine cases also run in Agent Evaluation; each failed case links to its trace.</p>'+
+   '<h2 class="sech">Noisy Hinglish number benchmark</h2>'+
+   '<div class="card"><div class="card-h"><h2>50 utterances × 4 conditions</h2><span class="muted" style="font-size:12.5px">Scored on the value that reaches capture_number</span></div><div class="tw"><table class="dt"><thead><tr><th>Condition</th><th class="num">First-pass exact</th><th class="num">After one correction</th><th class="num">Re-ask rate</th><th class="num">Wrong values committed</th><th class="num">Median / p95 latency</th><th>Status</th></tr></thead><tbody>'+bench+'</tbody></table></div></div>'+
+   '<p class="muted" style="font-size:12.5px;margin-top:12px">Raw counts such as 46/50, from 3 speakers with simulated factory noise. Tuning used a separate set of 15 utterances.</p>';
+}
+function vAudit(){
+  var rows=S.audit.slice().reverse().map(function(a){return '<tr data-q="'+(a.actor+" "+a.ev+" "+a.ref+" "+a.cs).toLowerCase()+'"><td class="mono">'+a.t+'</td><td>'+pill(a.actor==="Agent"?"info":(a.actor==="Owner"?"ok":(a.actor==="Gate"?"bad":"neutral")),a.actor)+'</td><td>'+a.ev+'</td><td class="mono">'+a.ref+'</td><td class="mono">'+a.cs+'</td></tr>'}).join("");
+  return '<div class="page-head"><div><h1>Audit log</h1><p class="sub">Append-only record of every answer, call, gate decision and action</p></div>'+
+   '<div class="tools"><input class="search" id="aq" type="search" placeholder="Filter events" aria-label="Filter events"></div></div>'+
+   '<div class="card"><div class="tw"><table class="dt"><thead><tr><th>Time</th><th>Actor</th><th>Event</th><th>Reference</th><th>Case</th></tr></thead><tbody id="arows">'+rows+'</tbody></table></div></div>';
+}
+
+/* ---------- routing / render ---------- */
+var ROUTES={"command-center":{t:"Command center",f:vCommand},"case":{t:"GUP-4471",f:vCase,parent:"Cases"},"evaluation":{t:"Evaluation",f:vEval},"audit-log":{t:"Audit log",f:vAudit}};
+function route(){var h=(location.hash||"").slice(1);return ROUTES[h]?h:"command-center"}
+function render(){
+  var r=route(),R=ROUTES[r];
+  var aq=$("#aq"),q=aq?aq.value:"";
+  $("#view").innerHTML=R.f();
+  $("#crumbs").innerHTML='<span>Sharma Polymers</span>'+ic("chev")+(R.parent?'<span>'+R.parent+'</span>'+ic("chev"):"")+'<b>'+R.t+'</b>';
+  document.querySelectorAll(".side nav a").forEach(function(a){if(a.dataset.route===r)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  document.title=R.t+" · Pakka verification console";
+  var t=$("#tx");if(t)t.scrollTop=t.scrollHeight;
+  if(r==="case")seenTl=S.tl.length;
+  var aq2=$("#aq");if(aq2&&q){aq2.value=q;filterAudit(q)}
+}
+window.addEventListener("hashchange",function(){closeDrawer();render();window.scrollTo(0,0)});
+
+/* ---------- scripted demo (simulated) ---------- */
+function newPlan(assignee){
+  S.plans.forEach(function(x){if(x.status==="read back")x.status="superseded"});
+  var v=S.plans.length+1, p={v:v,id:"PLN-4471-v"+v,assignee:assignee,hash:hash(assignee+v+"GUP-4471"),status:"read back"};
+  S.plans.push(p);S.plan=p;
+  tl("tool","propose_actions","plan v"+v+" · 4 items · hash "+p.hash,11);
+  tl("event","read-back","plan v"+v+" read to owner · expires in "+mmss(EXPIRY_S));
+  log("Agent","Recovery plan v"+v+" proposed and read back",p.id);
+  return p;
+}
+function startExpiry(){
+  S.expLeft=EXPIRY_S;if(ivExp)clearInterval(ivExp);
+  ivExp=setInterval(function(){
+    if(!S.awaitingYes){clearInterval(ivExp);ivExp=null;return}
+    S.expLeft=Math.max(0,S.expLeft-1);var e=$("#expT");if(e)e.textContent=mmss(S.expLeft);
+    if(S.expLeft<=0){clearInterval(ivExp);ivExp=null;S.awaitingYes=false;S.plan.status="expired";S.voice="Idle";
+      tl("refused","confirm_actions","plan v"+S.plan.v+" expired after "+mmss(EXPIRY_S)+" · nothing written");
+      log("Gate","Plan v"+S.plan.v+" expired without a clear yes",S.plan.id);render();announce("Plan expired. Nothing was written.")}
+  },1000);
+}
+function waitForYes(){S.awaitingYes=true;S.running=false;S.voice="Waiting for owner";startExpiry()}
+
+function start(){
+  if(S.running||S.step>=0)return;
+  S.running=true;S.step=0;S.voice="Listening";render();announce("Listening");
+  at(900,function(){say("Owner","Owner","Gupta ji ke 10,000 cap Friday jayenge? Pakka batao.");S.phase="checking";S.voice="Agent speaking";S.step=1;S.latency="1.7 s";log("Owner","Question received","GUP-4471");render()});
+  at(1300,function(){tl("tool","find_orders","“Gupta ji” → 1 open order · GUP-4471",84);render()});
+  at(1800,function(){say("Pakka","Agent","Check kar raha hoon. Register, run log aur material dekhta hoon.");tl("tool","get_evidence","register, run log, issue slip · 3 sources",212);log("Agent","Evidence pulled: register, run log, issue slip","3 sources");render()});
+  at(2600,function(){S.phase="verified";tl("tool","verify","CONFLICT · M3 6,200 > 5,280 · material 6,200 > 6,009",9);log("Agent","Graded Conflict, per-machine check","M3 6,200 > 5,280");render();announce("Conflict found")});
+  at(3200,function(){say("Pakka","Agent","Register mein 6,200 hai. Machine 3 se 5,280 se zyada nahi ban sakte. Supervisor se poochta hoon.");render()});
+  at(3800,function(){S.step=2;S.voice="Calling supervisor";S.call="ringing";tl("tool","request_supervisor_call","Ramesh · ringing, attempt 1 of 2",31);log("Agent","Supervisor call opened","Ramesh");render();announce("Calling the supervisor")});
+  at(5000,function(){S.call="connected";S.voice="On call";tl("event","call","supervisor answered · session linked to GUP-4471");say("Pakka","Agent","Ramesh ji, Gupta ji ke order ke baaki pieces kis machine pe bane?");render()});
+  at(6300,function(){say("Ramesh","Supervisor","900 machine 4 pe… nahi, 700.");render()});
+  at(6900,function(){S.phase="pending";tl("tool","capture_number","700 pcs on M4 · pending · plausible (≤ 720) · 900 discarded",6);say("Pakka","Agent","700, saat sau. Sahi hai?",'<span class="corr"><s>900</s>'+ic("chev")+'700 captured, pending</span>');render()});
+  at(7900,function(){say("Ramesh","Supervisor","Haan.");tl("gate","check_affirmation","“Haan” = clear yes",1);tl("tool","confirm_number","M4 = 700 final · supersedes register split",18);log("Supervisor","Correction confirmed: Machine 4 = 700","read back and confirmed");render()});
+  at(8500,function(){S.phase="corrected";S.call="ended";S.voice="Agent speaking";tl("tool","verify","CONFLICT · 5,980 supported · 220 unsupported · M4 near limit (97%)",8);log("Agent","Re-graded: 5,980 supported, 220 unsupported","verify");render();announce("Correction captured and re-checked")});
+  at(9300,function(){S.step=3;newPlan("Suresh");say("Pakka","Agent","5,980 ka proof hai, 220 ka nahi. Friday tak 180 kam padenge. Plan: Suresh Machine 3 pe 1 ghanta overtime, 25 kg ka ek bag, aur 220 ki weighing. Karoon?");render();announce("Plan read back")});
+  at(11400,function(){say("Owner","Owner","Suresh nahi, Imran ko lagao.");tl("refused","check_affirmation","“nahi” heard · plan v1 not approved");log("Gate","Plan v1 not approved: owner changed the plan",S.plan.id);
+    newPlan("Imran");say("Pakka","Agent","Theek hai. Imran 1 ghanta overtime, ek bag, aur weighing. Karoon?");waitForYes();render();announce("Revised plan read back. Waiting for the owner's yes.")});
+}
+function revise(assignee){
+  if(!S.awaitingYes||assignee===S.plan.assignee)return;
+  tl("event","plan change","owner changed overtime to "+assignee+" on screen");log("Owner","Plan changed on screen: overtime to "+assignee,S.plan.id);
+  newPlan(assignee);say("Pakka","Agent","Theek hai. "+assignee+" 1 ghanta overtime, ek bag, aur weighing. Karoon?");startExpiry();render();
+}
+function reread(){
+  if(!S.plan||S.plan.status!=="expired")return;
+  S.plan.status="superseded";newPlan(S.plan.assignee);say("Pakka","Agent","Plan dobara: "+S.plan.assignee+" 1 ghanta overtime, ek bag, aur weighing. Karoon?");waitForYes();render();
+}
+function approve(mode){
+  if(!S.awaitingYes)return;
+  var p=S.plan;S.awaitingYes=false;if(ivExp){clearInterval(ivExp);ivExp=null}
+  var evidence;
+  if(mode==="voice"){say("Owner","Owner","Haan, karo.");tl("gate","check_affirmation","“Haan, karo” = clear yes · within the read-back window",1);evidence="Approved by voice: “Haan, karo” · affirmation gate passed";}
+  else{tl("gate","check_role","owner tapped Approve · role owner",1);evidence="Approved on screen by the owner · role gate passed";}
+  tl("gate","check_plan_hash","hash "+p.hash+" matches the read-back",1);
+  tl("tool","confirm_actions","3 written · 1 held as draft · keys "+p.id+"/1–4",41);
+  p.status="approved";
+  S.exec={undone:false,v:p.v,id:p.id,assignee:p.assignee,evidence:evidence,items:planItems(p).map(function(a){return {t:a.t,s:a.held?"Draft kept, not sent":a.s,held:a.held}})};
+  S.step=5;S.undoLeft=UNDO_S;S.voice="Agent speaking";
+  log("Owner",mode==="voice"?"Plan v"+p.v+" approved by voice":"Plan v"+p.v+" approved on screen","owner role");
+  log("Agent","Wrote overtime entry ("+p.assignee+")",p.id+"/1");log("Agent","Wrote purchase request",p.id+"/2");
+  log("Agent","Wrote weighing task",p.id+"/3");log("Agent","Customer message kept as draft",p.id+"/4");
+  say("Pakka","Agent","Teen kaam ho gaye. Customer message draft mein hai, bheja nahi.");
+  render();toast("3 actions written, 1 held as a draft");announce("Actions executed");
+  ivUndo=setInterval(function(){S.undoLeft=Math.max(0,S.undoLeft-1);var t=$("#undoT");if(t)t.textContent=mmss(S.undoLeft);
+    if(S.undoLeft<=0){clearInterval(ivUndo);ivUndo=null;var b=$("#undoBtn");if(b)b.disabled=true}},1000);
+}
+function reset(){stop();S=fresh();seenTl=0;lastStamp="";render()}
+function openDlg(){
+  if(!S.awaitingYes)return;
+  var d=$("#dlg"),p=S.plan;
+  d.innerHTML='<h2 id="dlgT">Approve plan v'+p.v+'</h2><p class="d-sub">Pakka writes these entries only after this approval. Each carries a unique key, so a repeat cannot create a duplicate.</p>'+
+   '<div class="d-list">'+planItems(p).map(function(a,i){return '<div class="plan-i"><div><b>'+a.t+'</b><small>'+a.s+'</small></div><div class="r">'+(a.held?st("","Draft only"):'<span class="mono muted">'+p.id+'/'+(i+1)+'</span>')+'</div></div>'}).join("")+'</div>'+
+   '<div class="d-foot"><button class="btn" data-action="cancel-dlg">Cancel</button><button class="btn primary" data-action="confirm">Approve and execute</button></div>';
+  if(d.showModal)d.showModal();else d.setAttribute("open","");
+}
+function closeDlg(){var d=$("#dlg");if(d.close)d.close();else d.removeAttribute("open")}
+function undo(){
+  if(!S.exec||S.exec.undone||S.undoLeft<=0)return;
+  S.exec.undone=true;if(ivUndo){clearInterval(ivUndo);ivUndo=null}
+  tl("tool","undo_actions","3 entries reversed inside the "+mmss(UNDO_S)+" window",23);
+  log("Owner","Undo requested inside the window",S.exec.id);log("Agent","Reversed 3 entries and logged",S.exec.id);
+  render();toast("Batch reversed and logged");
+}
+
+/* ---------- source drawer ---------- */
+var SRC={
+ m3:{t:"Run log · Machine 3",rows:[["Machine","M3"],["Cavities","4"],["Cycle time","30 s"],["Minutes run","660 (11 h)"],["Register entry","6,200 pcs"],["After supervisor call","5,500 pcs"]],f:"660 min × 60 ÷ 30 s × 4 cavities = 5,280<br>5,500 claimed − 5,280 = 220 unsupported",n:"Machine time can disprove a count but cannot prove one. Prototype data comes from a simulator; a clip-on current sensor replaces it in the pilot."},
+ m4:{t:"Machine 4 · supervisor report",rows:[["Machine","M4"],["Cavities","4"],["Cycle time","30 s"],["Minutes run","90 (1.5 h)"],["Supervisor said","“900… nahi, 700”"],["Read back","“700, saat sau” · confirmed “Haan”"]],f:"90 min × 60 ÷ 30 s × 4 cavities = 720<br>700 ÷ 720 = 97% → near-limit flag",n:"The correction replaced 900 with 700 only after the read-back was confirmed. Above 97% of a limit, Pakka asks for a count."},
+ mat:{t:"Issue slip · material",rows:[["Issued","75 kg"],["Part weight","12 g"],["Waste allowance","4% (12.48 g per piece)"],["Register claim","6,200 pcs"],["Free stock","40 kg"]],f:"75,000 g ÷ 12.48 g = 6,009 → 6,200 claimed is 191 over<br>5,980 supported × 12.48 g = 74.63 kg",n:"Material gives an upper bound on pieces, not a count. Machine time and material independently say about 200 pieces are missing."}};
+function openSource(k){
+  var s=SRC[k];if(!s)return;$("#dTitle").textContent=s.t;
+  $("#dBody").innerHTML='<table class="dt" style="border:1px solid var(--border);border-radius:8px"><tbody>'+s.rows.map(function(r){return '<tr><td class="muted">'+r[0]+'</td><td style="text-align:right"><b>'+r[1]+'</b></td></tr>'}).join("")+'</tbody></table>'+
+   '<p class="muted" style="margin-top:16px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:600">Calculation (run in code)</p><div class="code">'+s.f+'</div><p class="muted">'+s.n+'</p>';
+  var d=$("#drawer");d.classList.add("open");d.setAttribute("aria-hidden","false");
+  d.querySelector("[data-action=close-drawer]").focus();
+}
+function closeDrawer(){var d=$("#drawer");d.classList.remove("open");d.setAttribute("aria-hidden","true")}
+function filterAudit(q){document.querySelectorAll("#arows tr").forEach(function(r){r.style.display=r.dataset.q.indexOf(q)>-1?"":"none"})}
+
+/* ---------- events ---------- */
+document.addEventListener("click",function(e){
+  var d=$("#drawer");
+  if(d.classList.contains("open")&&!e.target.closest("#drawer")&&!e.target.closest("[data-action=source]"))closeDrawer();
+  var a=e.target.closest("[data-action]");if(!a)return;
+  var k=a.dataset.action;
+  if(k==="start")start();
+  else if(k==="reset")reset();
+  else if(k==="open-case")location.hash="#case";
+  else if(k==="source")openSource(a.dataset.key);
+  else if(k==="close-drawer")closeDrawer();
+  else if(k==="review")openDlg();
+  else if(k==="say-yes")approve("voice");
+  else if(k==="reread")reread();
+  else if(k==="cancel-dlg")closeDlg();
+  else if(k==="confirm"){closeDlg();approve("screen")}
+  else if(k==="undo")undo();
+  else if(k==="evf"){evFilter=a.dataset.v;render()}
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")closeDrawer();
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("tr[data-action=open-case]")){e.preventDefault();location.hash="#case"}
+});
+document.addEventListener("change",function(e){if(e.target.id==="asg")revise(e.target.value)});
+document.addEventListener("input",function(e){if(e.target.id==="aq")filterAudit(e.target.value.toLowerCase())});
+render();
+})();
+</script>
+</body>
+</html>

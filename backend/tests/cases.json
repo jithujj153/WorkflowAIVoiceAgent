@@ -1,0 +1,105 @@
+{
+  "product": {"part_weight_g": 12, "waste_pct": 0.04},
+  "mould": {"cavities": 4, "cycle_s": 30},
+  "cases": [
+    {
+      "id": 1,
+      "name": "Clean, confirmed",
+      "track": "engine",
+      "claims": {"M3": 4000},
+      "minutes": {"M3": 540},
+      "material_kg": 60,
+      "counted": 4000,
+      "expect": {"grade": "CONFIRMED", "supported": 4000, "unsupported": 0, "limit": 4320}
+    },
+    {
+      "id": 2,
+      "name": "Normal, consistent",
+      "track": "engine",
+      "claims": {"M3": 3800},
+      "minutes": {"M3": 510},
+      "material_kg": 55,
+      "counted": null,
+      "expect": {"grade": "CONSISTENT", "supported": 3800, "unsupported": 0, "limit": 4080, "near_limit": false}
+    },
+    {
+      "id": 3,
+      "name": "Suspiciously tight",
+      "track": "engine",
+      "claims": {"M3": 4050},
+      "minutes": {"M3": 510},
+      "material_kg": 55,
+      "counted": null,
+      "expect": {"grade": "CONSISTENT", "near_limit": true, "near_pct": 99.3, "limit": 4080}
+    },
+    {
+      "id": "4-before",
+      "name": "Case 4 before the supervisor call",
+      "track": "engine",
+      "report_as": 4,
+      "claims": {"M3": 6200},
+      "minutes": {"M3": 660, "M4": 90},
+      "material_kg": 75,
+      "counted": null,
+      "expect": {
+        "grade": "CONFLICT",
+        "supported": 5280,
+        "unsupported": 920,
+        "material_limit": 6009,
+        "material_over": 191
+      }
+    },
+    {
+      "id": "4-after",
+      "name": "Case 4 after the supervisor call",
+      "track": "engine",
+      "report_as": 4,
+      "claims": {"M3": 5500, "M4": 700},
+      "minutes": {"M3": 660, "M4": 90},
+      "material_kg": 75,
+      "counted": null,
+      "expect": {
+        "grade": "CONFLICT",
+        "supported": 5980,
+        "unsupported": 220,
+        "material_limit": 6009,
+        "material_over": 191,
+        "m4_near_limit": true,
+        "m4_near_pct": 97.2,
+        "m4_limit": 720
+      }
+    },
+    {
+      "id": 5,
+      "name": "Material conflict",
+      "track": "engine",
+      "claims": {"M3": 5000},
+      "minutes": {"M3": 840},
+      "material_kg": 60,
+      "counted": null,
+      "expect": {"grade": "CONFLICT", "material_unsupported": 193, "material_limit": 4807, "supported": 4807}
+    },
+    {
+      "id": "6-run",
+      "name": "Missing run",
+      "track": "engine",
+      "report_as": 6,
+      "claims": {"M3": 4000},
+      "minutes": {},
+      "material_kg": 75,
+      "counted": null,
+      "expect": {"grade": "UNKNOWN", "missing": ["run:M3"]}
+    },
+    {
+      "id": "6-material",
+      "name": "Missing material",
+      "track": "engine",
+      "report_as": 6,
+      "claims": {"M3": 4000},
+      "minutes": {"M3": 540},
+      "material_kg": null,
+      "counted": null,
+      "expect": {"grade": "UNKNOWN", "missing": ["material"]}
+    }
+  ]
+}

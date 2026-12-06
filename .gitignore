@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+ui/node_modules/
+ui/dist/
+.DS_Store
+docs/proof/*.png
+implementation.md
+phases.md
