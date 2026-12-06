@@ -21,7 +21,7 @@ from agent.service import PakkaService
 from agent.prompts import OWNER_PROMPT, SUPERVISOR_PROMPT
 from agent.speech import explain
 from live.session import LiveCall, LiveUnavailable, live_status
-from live.tools import Heard, apply_spoken, owner_tools, speech_of, supervisor_tools
+from live.tools import Heard, apply_spoken, owner_tools, remember, speech_of, supervisor_tools
 from store.seed import MemoryStore
 
 app = FastAPI(title="Pakka")
@@ -377,6 +377,8 @@ async def socket(ws: WebSocket, case_id: str, role: str, token: str = "local") -
         if payload.get("type") != "caption" or payload.get("who") != role:
             return
         partial = str(payload.get("text") or "")
+        if bridge is not None and bridge.is_echo(partial):
+            return
         heard.text = partial
         if payload.get("finished") or mic_closed:
             await run_spoken(partial)
@@ -406,6 +408,8 @@ async def socket(ws: WebSocket, case_id: str, role: str, token: str = "local") -
                 await _broadcast(key, {"type": "turn_done", "ok": False, "code": reason})
                 continue
             result = _dispatch(service_for(token), case_id, role, message)
+            if message.get("type") == "text":
+                remember(service_for(token), case_id, str(message.get("text") or ""), speech_of(result))
             await _voice_follow(token, case_id, role, bridge, result)
     except WebSocketDisconnect:
         rooms[key].discard(ws)

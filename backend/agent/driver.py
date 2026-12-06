@@ -6,6 +6,7 @@ transcript to tools. Every number still comes from core/.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 
 from agent.service import PakkaService
@@ -70,6 +71,8 @@ def _owner(service: PakkaService, case_id: str, text: str) -> dict:
 
 def _supervisor(service: PakkaService, case_id: str, text: str) -> dict:
     lowered = text.lower()
+    if _is_echo(service, case_id, lowered):
+        return {"ok": True, "events": []}
     if "approve" in lowered or ("overtime" in lowered and "kar" in lowered):
         plan = service.latest_plan(case_id, "readback")
         if plan is None:
@@ -147,6 +150,16 @@ def _resolve(text: str, orders: list[dict]) -> dict | None:
     best = max(score for score, _ in scored)
     top = [order for score, order in scored if score == best]
     return top[0] if len(top) == 1 else None
+
+
+def _is_echo(service: PakkaService, case_id: str, lowered: str) -> bool:
+    """The live model is told to repeat the read-back. That repeat is not a new count."""
+    folded = " ".join(re.sub(r"[^a-z0-9]+", " ", lowered).split())
+    if folded.startswith("say this sentence"):
+        return True
+    pending = service.latest_pending(case_id)
+    readback = " ".join(re.sub(r"[^a-z0-9]+", " ", (pending or {}).get("readback_text") or "").lower().split())
+    return bool(readback) and readback in folded
 
 
 def _is_reply(lowered: str) -> bool:

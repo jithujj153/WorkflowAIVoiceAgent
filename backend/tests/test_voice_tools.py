@@ -61,6 +61,38 @@ def test_supervisor_tools_exclude_approval() -> None:
     assert len(svc.factory["pending_numbers"]) == pending
 
 
+def test_live_call_ignores_its_own_readback() -> None:
+    from live.session import LiveCall
+
+    call = LiveCall()
+    call.echo = "700, saat sau, sahi?"
+    assert call.is_echo("700, saat sau, sahi?")
+    assert call.is_echo("Say this sentence to the owner and add nothing: 700, saat sau, sahi?")
+    assert not call.is_echo("haan")
+    assert not call.is_echo("nau sau machine four pe nahi, saat sau")
+
+
+def test_readback_echo_does_not_ask_for_the_number_again() -> None:
+    svc = _service()
+    apply_spoken(svc, "GUP-4471", "owner", LINE)
+    svc.answer_call("GUP-4471")
+    apply_spoken(svc, "GUP-4471", "supervisor", "nau sau machine four pe nahi, saat sau")
+    pending = len(svc.factory["pending_numbers"])
+    echo = apply_spoken(svc, "GUP-4471", "supervisor", "700, saat sau, sahi?")
+    wrapped = apply_spoken(
+        svc,
+        "GUP-4471",
+        "supervisor",
+        "Say this sentence to the owner and add nothing: 700, saat sau, sahi?",
+    )
+    assert echo is not None and speech_of(echo) == ""
+    assert wrapped is not None and speech_of(wrapped) == ""
+    assert len(svc.factory["pending_numbers"]) == pending
+    confirmed = apply_spoken(svc, "GUP-4471", "supervisor", "haan")
+    assert confirmed is not None
+    assert any(event["type"] == "injection" for event in confirmed["events"])
+
+
 def test_a_confirmed_supervisor_number_injects_for_the_owner() -> None:
     svc = _service()
     apply_spoken(svc, "GUP-4471", "owner", LINE)

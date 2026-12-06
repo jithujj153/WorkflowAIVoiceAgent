@@ -125,7 +125,7 @@ gcloud run services update pakka-gateway \
 
 Step 1 was run in the repository virtualenv. Step 2 passed on 6 Dec 2026: `gemini-3.8-live` in `asia-south1` returned `audio=True` in about 3.7 seconds. The log line `Root node probe was cancelled by an external cancellation.` is the probe closing the queue after the first audio chunk. The fallback model was not needed.
 
-Revision `pakka-gateway-00004-z7t` is serving 100 percent of traffic. It includes the ten cases, the Cases list, click-to-speak, the listening orb, and the owner and supervisor live tools. Health reports `adk_installed: true`, `vertex_configured: true`, and `connected: true` for `gemini-3.8-live` in `asia-south1`. The console bundle is `/assets/index-D8b3twkZ.js` and contains the listening and supervisor microphone copy. A confirmed supervisor number is spoken into the open owner session. The typed check still runs the engine. Revision `pakka-gateway-00003-8zz` was the previous live revision.
+Revision `pakka-gateway-00005-xwf` is serving 100 percent of traffic. It includes the ten cases, the Cases list, click-to-speak, the listening orb, and the owner and supervisor live tools, and it ignores the read-back when that sentence comes back as the supervisor's next line. Health reports `adk_installed: true`, `vertex_configured: true`, and `connected: true` for `gemini-3.8-live` in `asia-south1`. A confirmed supervisor number is spoken into the open owner session. The typed check still runs the engine. Revision `pakka-gateway-00004-z7t` was the previous one.
 
 ### Step 1. Install the kit and point it at Vertex
 

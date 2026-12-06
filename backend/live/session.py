@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import os
+import re
 from collections.abc import Awaitable, Callable
 
 PASSED_PROBE = "gemini-3.8-live"
@@ -64,6 +65,7 @@ class LiveCall:
         self.resume_handle: str | None = None
         self.last_usage: dict | None = None
         self.speaker = "owner"
+        self.echo = ""
 
     @classmethod
     async def open(
@@ -98,13 +100,28 @@ class LiveCall:
 
     def speak(self, text: str) -> None:
         spoken = text.strip()
-        if self._queue is None or not spoken:
+        if not spoken or spoken == self.echo:
+            return
+        self.echo = spoken
+        if self._queue is None:
             return
         from google.genai import types
         self._queue.send_content(types.Content(
             role="user",
             parts=[types.Part(text=f"Say this sentence to the owner and add nothing: {spoken}")],
         ))
+
+    def is_echo(self, text: str) -> bool:
+        """True when this caption is the sentence we just asked the model to say."""
+        heard = _fold(text)
+        if not heard:
+            return False
+        if heard.startswith("say this sentence"):
+            return True
+        echo = _fold(self.echo)
+        if not echo:
+            return False
+        return heard == echo or echo in heard or (len(heard) > 20 and heard in echo)
 
     def set_emit(self, emit: Emit) -> None:
         self._emit = emit
@@ -202,6 +219,10 @@ class LiveCall:
         if self.last_usage is not None:
             await self._emit({"type": "usage", **self.last_usage})
             self.last_usage = None
+
+
+def _fold(text: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).split())
 
 
 def _rate(mime: str) -> int:
